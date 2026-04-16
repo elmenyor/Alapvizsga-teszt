@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ágazati Alapvizsga – Teszt</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c12;
+    --bg2: #0f1120;
+    --bg3: #141828;
+    --card: #181e30;
+    --border: #252d4a;
+    --accent: #00d4ff;
+    --accent2: #7b5cff;
+    --green: #00e676;
+    --red: #ff4b4b;
+    --yellow: #ffd740;
+    --text: #d0daf0;
+    --muted: #6b7a99;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 60px 0;
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(0,212,255,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(123,92,255,0.07) 0%, transparent 50%);
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0d1226 0%, #131a30 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 24px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+  }
+  header h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.4rem, 4vw, 2.4rem);
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 300;
+  }
+
+  /* PROGRESS BAR */
+  #progress-bar-wrap {
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  #progress-bar-bg {
+    flex: 1;
+    background: var(--border);
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  #progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  #progress-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.75rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* MAIN */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 28px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* QUESTION CARD */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: border-color 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .q-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .q-card.answered::before { opacity: 1; }
+  .q-card.correct { border-color: rgba(0,230,118,0.4); }
+  .q-card.incorrect { border-color: rgba(255,75,75,0.4); }
+
+  .q-number {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .q-text {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: #e8f0ff;
+    margin-bottom: 18px;
+  }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 16px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .option-label:hover { border-color: var(--accent2); background: rgba(123,92,255,0.07); }
+  .option-label input[type=radio],
+  .option-label input[type=checkbox] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border: 2px solid var(--muted);
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .option-label input[type=checkbox] { border-radius: 5px; }
+  .option-label input:checked {
+    border-color: var(--accent2);
+    background: var(--accent2);
+    box-shadow: 0 0 0 3px rgba(123,92,255,0.2);
+  }
+  .option-label input:checked::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 7px; height: 7px;
+    background: white;
+    border-radius: 50%;
+  }
+  .option-label input[type=checkbox]:checked::after {
+    width: 5px; height: 9px;
+    border: 2px solid white;
+    border-top: none;
+    border-left: none;
+    border-radius: 1px;
+    transform: translate(-50%, -60%) rotate(45deg);
+    background: none;
+  }
+  .option-key {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--muted);
+    min-width: 18px;
+  }
+  .option-text { font-size: 0.9rem; line-height: 1.5; flex: 1; }
+
+  /* OPTION STATES after check */
+  .option-label.opt-correct {
+    background: rgba(0,230,118,0.08);
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .option-label.opt-correct .option-key { color: var(--green); }
+  .option-label.opt-wrong-selected {
+    background: rgba(255,75,75,0.08);
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .option-label.opt-wrong-selected .option-key { color: var(--red); }
+  .option-label.opt-missed {
+    border-color: rgba(0,230,118,0.3);
+    border-style: dashed;
+  }
+  .option-label.disabled { cursor: default; pointer-events: none; }
+
+  /* CHECK BUTTON */
+  .check-btn {
+    margin-top: 16px;
+    padding: 11px 28px;
+    background: linear-gradient(135deg, var(--accent2), #5a3dcc);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .check-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(123,92,255,0.4); }
+  .check-btn:disabled { opacity: 0; pointer-events: none; }
+
+  /* RESULT BADGE */
+  .result-badge {
+    display: none;
+    margin-top: 14px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    align-items: center;
+    gap: 8px;
+  }
+  .result-badge.show { display: flex; }
+  .result-badge.badge-correct {
+    background: rgba(0,230,118,0.1);
+    border: 1px solid rgba(0,230,118,0.3);
+    color: var(--green);
+  }
+  .result-badge.badge-incorrect {
+    background: rgba(255,75,75,0.1);
+    border: 1px solid rgba(255,75,75,0.3);
+    color: var(--red);
+  }
+  .result-badge .icon { font-size: 1.1rem; }
+
+  /* SUMMARY */
+  #summary {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 36px 28px;
+    text-align: center;
+    margin-top: 12px;
+  }
+  #summary.show { display: block; }
+  #summary h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.1rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+  .score-ring-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+  .score-ring {
+    position: relative;
+    width: 150px; height: 150px;
+  }
+  .score-ring svg {
+    transform: rotate(-90deg);
+    width: 150px; height: 150px;
+  }
+  .score-ring-bg { fill: none; stroke: var(--border); stroke-width: 10; }
+  .score-ring-fill { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1.2s ease; }
+  .score-ring-label {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    text-align: center;
+  }
+  .score-ring-pct {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .score-ring-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .stat-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 8px;
+  }
+  .stat-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-val.green { color: var(--green); }
+  .stat-val.red { color: var(--red); }
+  .stat-val.blue { color: var(--accent); }
+  .stat-lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  .grade-badge {
+    display: inline-block;
+    padding: 8px 22px;
+    border-radius: 30px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+  .grade-a { background: rgba(0,230,118,0.15); color: var(--green); border: 1px solid rgba(0,230,118,0.4); }
+  .grade-b { background: rgba(0,212,255,0.15); color: var(--accent); border: 1px solid rgba(0,212,255,0.4); }
+  .grade-c { background: rgba(255,215,64,0.12); color: var(--yellow); border: 1px solid rgba(255,215,64,0.3); }
+  .grade-d { background: rgba(255,75,75,0.12); color: var(--red); border: 1px solid rgba(255,75,75,0.3); }
+
+  .restart-btn {
+    padding: 14px 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    display: inline-block;
+    margin-top: 6px;
+  }
+  .restart-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,212,255,0.35); }
+
+  /* FLOATING SCORE */
+  #float-score {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    z-index: 200;
+    display: flex;
+    gap: 14px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  #float-score span { display: flex; align-items: center; gap: 5px; }
+  #float-score .fs-ok { color: var(--green); }
+  #float-score .fs-err { color: var(--red); }
+
+  @media(max-width: 560px) {
+    .q-card { padding: 18px 14px; }
+    .stats-grid { grid-template-columns: 1fr 1fr 1fr; }
+    .stat-val { font-size: 1.4rem; }
+    #float-score { bottom: 10px; right: 10px; font-size: 0.65rem; padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ Ágazati Alapvizsga</h1>
+  <p>Informatikai ágazat · 67 kérdés · Sötét mód</p>
+</header>
+
+<div id="progress-bar-wrap">
+  <span id="progress-label">0 / 67 megválaszolva</span>
+  <div id="progress-bar-bg"><div id="progress-bar-fill"></div></div>
+</div>
+
+<main id="quiz-container">
+  <!-- Questions injected by JS -->
+</main>
+
+<div id="float-score">
+  <span><span class="fs-ok">✔</span> <span id="fs-ok-n">0</span></span>
+  <span><span class="fs-err">✘</span> <span id="fs-err-n">0</span></span>
+</div>
+
+<script>
+const questions = [
+  {
+    id: 1,
+    text: "Melyik üzenetküldési lehetőséget használjuk, ha ugyanazt az üzenetet egyszerre minden eszköznek meg kell kapnia?",
+    type: "radio",
+    options: ["broadcast","duplex","multicast","unicast"],
+    answer: [0]
+  },
+  {
+    id: 2,
+    text: "Mi az általános megnevezése a hálózati modell tetszőleges rétegében található adatrészek leírásának?",
+    type: "radio",
+    options: ["protocol data unit","keret","szegmens","csomag"],
+    answer: [0]
+  },
+  {
+    id: 3,
+    text: "Az OSI modell melyik rétege határozza meg a végberendezések közötti egyedi kommunikáció adatainak szegmentálását és újraépítését célzó szolgáltatásokat?",
+    type: "radio",
+    options: ["szállítási","viszony","alkalmazási","hálózati"],
+    answer: [0]
+  },
+  {
+    id: 4,
+    text: "Mi történik egy IP-csomaggal, mielőtt továbbítják a fizikai közegben?",
+    type: "radio",
+    options: ["második rétegű keretbe ágyazzák","TCP-szegmensbe ágyazzák","kisebb, egyedi darabokra szegmentálják","felcímkézik, és ez az információ garantálja a megbízható szállítást"],
+    answer: [0]
+  },
+  {
+    id: 5,
+    text: "A web kliens egy kérést küld a webszerver felé egy weboldal megnyitására. A kliens szemszögéből nézve, mi a helyes sorrendje azon protokollok rétegződésének, amelyek a kérést felkészítik a továbbításra?",
+    type: "radio",
+    options: ["http, TCP, IP, Ethernet","http, IP, TCP, Ethernet","Ethernet, IP, TCP, http","Ethernet, http, TCP, IP"],
+    answer: [0]
+  },
+  {
+    id: 6,
+    text: "A hálózati rendszergazda kapcsolódási problémák hibaelhárítását végzi egy szerveren. Kábeltesztelővel észreveszi, hogy a szerver hálókártyája által generált jelek torzultak és nem használhatók. Az OSI modell melyik rétegébe tartozik a hiba?",
+    type: "radio",
+    options: ["fizikai","hálózati","adatkapcsolati","megjelenítési"],
+    answer: [0]
+  },
+  {
+    id: 7,
+    text: "Milyen típusú UTP-kábellel csatlakoztatják a számítógépet egy switchporthoz?",
+    type: "radio",
+    options: ["egyenes kötésű","kereszt kötésű","konzol","rollover"],
+    answer: [0]
+  },
+  {
+    id: 8,
+    text: "Mi a sávszélesség meghatározása?",
+    type: "radio",
+    options: ["az az adatmennyiség, amely adott idő alatt egyik helyről a másikra áramolhat","a hálózaton közlekedő bitek sebessége","a továbbított felhasználói adatok mértéke, adott idő alatt","a felhasznált kábel keresztmetszete"],
+    answer: [0]
+  },
+  {
+    id: 9,
+    text: "Melyik hálózattervezési szempont fontosabb egy nagy cég esetében, mint egy kisvállalkozásnál?",
+    type: "radio",
+    options: ["redundancia","kis port sűrűségű kapcsoló","internet forgalomirányító","tűzfal"],
+    answer: [0]
+  },
+  {
+    id: 10,
+    text: "Egy hálózati technikus vizsgálja a számítógép és a 10.1.1.5 címmel rendelkező állomás közötti hálózati kapcsolatot. Melyik parancs jeleníti meg a távoli állomáshoz vezető útvonalat, ha Windows PC-n adják ki?",
+    type: "radio",
+    options: ["tracert 10.1.1.5","traceroute 10.1.1.5","ping 10.1.1.5","trace 10.1.1.5"],
+    answer: [0]
+  },
+  {
+    id: 11,
+    text: "Melyik összetevőt tervezték arra, hogy megvédjen a számítógépre irányuló és onnan érkező illetéktelen kommunikációtól?",
+    type: "radio",
+    options: ["tűzfal","vírusírtó","port szkenner","biztonsági központ"],
+    answer: [0]
+  },
+  {
+    id: 12,
+    text: "Milyen típusú támadás járhat együtt olyan eszközök használatával, mint az nslookup és az fping?",
+    type: "radio",
+    options: ["felderítéses támadás","szolgáltatás megtagadásos támadás","hozzáférési támadás","féreg támadás"],
+    answer: [0]
+  },
+  {
+    id: 13,
+    text: "Milyen típusú hálózati fenyegetés célja, hogy megakadályozza, hogy az arra jogosult felhasználók hozzáférjenek az erőforrásokhoz?",
+    type: "radio",
+    options: ["DoS támadás","felderítéses támadás","bizalom kiaknázása","hozzáférési támadás"],
+    answer: [0]
+  },
+  {
+    id: 14,
+    text: "Mit jelent a sebezhetőség kifejezés?",
+    type: "radio",
+    options: ["olyan gyengeség, ami egy célpontot kiszolgáltatottá tesz a támadásokkal szemben","támadási módszer egy célpont kiaknázására","a hacker által létrehozott potenciális fenyegetés","ismert célpont van áldozattá vált számítógép"],
+    answer: [0]
+  },
+  {
+    id: 15,
+    text: "Biztonsági okokból a hálózati rendszergazdának biztosítania kell, hogy a helyi számítógépek ne tudják pingelni egymást. Ennek eléréséhez mit kell módosítania?",
+    type: "radio",
+    options: ["a tűzfal beállításait","az intelligens kártya beállításait","a fájlrendszer beállításait","a MAC cím beállításokat"],
+    answer: [0]
+  },
+  {
+    id: 16,
+    text: "Milyen mechanizmust lehet megvalósítani egy kis hálózatban a valós idejű adatfolyam-alkalmazások hálózati késleltetésének minimalizálása érdekében?",
+    type: "radio",
+    options: ["QoS","PoE","ICMP","AAA"],
+    answer: [0]
+  },
+  {
+    id: 17,
+    text: "Melyik két forgalomtípus igényel késleltetésre érzékeny kézbesítést?",
+    type: "radio",
+    options: ["video, hang","web","ftp","email"],
+    answer: [0]
+  },
+  {
+    id: 18,
+    text: "Milyen feltételek mellett ajánlott a vezeték nélküli kapcsolat egy új hálózati infrastruktúrában?",
+    type: "radio",
+    options: ["a végfelhasználó eszköznek mobilnak kell lennie, amikor csatlakozik a hálózathoz","a végfelhasználói készülék dedikált kapcsolatot igényel a teljesítmény biztosítására","a végfelhasználói készülék csak egy ethernet hálókártyával rendelkezik","a végfelhasználói készülék területén magas az RFI koncentráció"],
+    answer: [0]
+  },
+  {
+    id: 19,
+    text: "Melyik három szolgáltatást nyújtja az AAA-keretrendszer?",
+    type: "radio",
+    options: ["hitelesítés, accounting, jogosultságkezelés","automatikus terheléselosztás, jogosultságkezelés, autokonfiguráció","automatikus terheléselosztás, accounting, autokonfiguráció","hitelesítés, accounting, autokonfiguráció"],
+    answer: [0]
+  },
+  {
+    id: 20,
+    text: "Hányszor gyorsabb egy 5G hálózat az elődjéhez képest?",
+    type: "radio",
+    options: ["10x","100x","1000x","10000x"],
+    answer: [0]
+  },
+  {
+    id: 21,
+    text: "Mi a Threat-hunting?",
+    type: "radio",
+    options: ["kiber fenyegetés vadászat","vírusvédelem alapvető eszköze","tűzfal beállítási szabály","sandbox felhasználása fenyegetés észlelésre"],
+    answer: [0]
+  },
+  {
+    id: 22,
+    text: "Mit jelent a Zero Trust?",
+    type: "radio",
+    options: ["hálózati modell, amelyben a résztvevők, csak a hálózatukban résztvevő eszközökben bíznak","hálózati modell, amelyben a résztvevők, mindenkiben megbíznak","olyan tűzfal beállítás, amely segítségével nem megbízható alkalmazásokat azonosíthatunk","operációs rendszerek alapvető működési elve"],
+    answer: [0]
+  },
+  {
+    id: 23,
+    text: "Mi a szoftver vezérelt (SDN) hálózatok lényege?",
+    type: "radio",
+    options: ["olyan hálózati eszközöket használunk, melyek az aktuális folyamatoknak megfelelően vezérlik a hálózat működését","a hálózati operációs rendszereket értjük alatta","a hálózatban a tűzfalakat szoftverekkel vezéreljük","olyan nagy kiterjedésű hálózatokat hozhatunk létre, ahol automatikus a forgalomirányítás"],
+    answer: [0]
+  },
+  {
+    id: 24,
+    text: "Mi a hibrid felhő?",
+    type: "radio",
+    options: ["a privát és a nyilvános felhő ötvözése","olyan felhőszolgáltatás, melyhez az energiát hibrid rendszerek állítják elő","windows és linux rendszerek párhuzamos futtatása","hibatűrő rendszer"],
+    answer: [0]
+  },
+  {
+    id: 25,
+    text: "Mi a QoS?",
+    type: "radio",
+    options: ["a hálózati erőforrások olyan kezelése, hogy a csomagvesztés, illetve a jitter és késleltetés minimalizálva legyen","a hálózati erőforrások olyan kezelése, hogy a csomagvesztés, illetve a jitter és késleltetés maximalizálva legyen","gyakorlatilag egy program, mely a kliens számítógépen fut, és a különböző csomagokat rangsorolja, címzett szerint","automatikus folyamat, a leggyorsabb útvonal megkeresésére"],
+    answer: [0]
+  },
+  {
+    id: 26,
+    text: "Mi a blokklánc technológia?",
+    type: "radio",
+    options: ["digitális rekordokból álló lista, melynek minden eleme titkosítva van, a hálózati forgalom során","programozási technika","blokkok összefűzése oly módon, hogy azok átlátható tranzakciókat képezzenek","adatbázisok összekapcsolása"],
+    answer: [2]
+  },
+  {
+    id: 27,
+    text: "Melyik a legnagyobb prioritású forgalomtípus a hálózaton?",
+    type: "radio",
+    options: ["hang","azonnali üzenetküldés","FTP","SNMP"],
+    answer: [0]
+  },
+  {
+    id: 28,
+    text: "Mi jellemző a streaming media átvitelre?",
+    type: "radio",
+    options: ["mindekettő","skálázható adatátvitel","hibatűrés","egyik sem"],
+    answer: [0]
+  },
+  {
+    id: 29,
+    text: "Mi a NETCONF?",
+    type: "radio",
+    options: ["hálózat konfigurációs protokoll, mely hálózat automatizálást tesz lehetővé","hálózati konfigurációt beállító segédprogram","script futtatását lehetővé tévő CLI beállítás","CONF parancsfájlok használatát lehetővé tévő keretrendszer"],
+    answer: [0]
+  },
+  {
+    id: 30,
+    text: "Mi a biometrikus azonosító?",
+    type: "radio",
+    options: ["olyan biológiai jegy, amely nagy mértékben egyedi és alkalmas arra, hogy megfelelő berendezések könnyen gyorsan felismerjék, így egy adott informatikai rendszerben a felhasználók személyi azonosítását lehetővé tegye","biológiai tulajdonságokat (tömeg, végtagok száma, …) felhasználó azonosító","tízes szorzójú mértékrendszeren alapuló mértékegység rendszer","időmértékes mértékhez kapcsolódó azonosító"],
+    answer: [0]
+  },
+  {
+    id: 31,
+    text: "Mely csoportot foglalja magába a projekt?",
+    type: "radio",
+    options: ["mindegyik","egyik sem","idő, költség","erőforrás, minőség"],
+    answer: [0]
+  },
+  {
+    id: 32,
+    text: "Miként határozható meg a projekt minősége?",
+    type: "radio",
+    options: ["átadandók osztva elvárások","átadandók szorozva elvárások","átadandók + elvárások","átadandók – elvárások"],
+    answer: [0]
+  },
+  {
+    id: 33,
+    text: "Melyik a legjobb típusú projekt életének szempontja alapján?",
+    type: "radio",
+    options: ["ötszakaszú","négyszakaszú","háromszakaszú","kétszakaszú"],
+    answer: [0]
+  },
+  {
+    id: 34,
+    text: "Melyik a SWOT analízis négy eleme?",
+    type: "radio",
+    options: ["erősségek, gyengeségek, lehetőségek, veszélyek","erősségek, gyengeségek, aktualitások, veszélyek","erősségek, gyengeségek, megoldások, veszélyek","erősségek, gyengeségek, előfordulások, gyakoriságok"],
+    answer: [0]
+  },
+  {
+    id: 35,
+    text: "Mire jó a Victory modell?",
+    type: "radio",
+    options: ["a projektindítás várható siker és kudarc tényezőinek, illetve hajtó és fékező erőinek feltárására alkalmas","a projekt pénzügyi tervének meghatározására alkalmas","a projekt időtervének meghatározására alkalmas","a projekt erőforrás menedzsmentjének meghatározására alkalmas"],
+    answer: [0]
+  },
+  {
+    id: 36,
+    text: "Mi a Git?",
+    type: "radio",
+    options: ["verziókezelő, arra szolgál, hogy fileok (programok, dokumentációk, stb.) különböző verzióit kordában tartsa, elkönyvelje, tárolja és megossza","gravitációs mezővel kapcsolatos számításokhoz használható python modul","natív programozási nyelv","verziók összekeverésére szolgáló rendszer"],
+    answer: [0]
+  },
+  {
+    id: 37,
+    text: "Milyen rendszerre telepíthető a Git?",
+    type: "radio",
+    options: ["mindkettőre","Windows","Linux","egyikre sem"],
+    answer: [0]
+  },
+  {
+    id: 38,
+    text: "Mire jók a csoportmunka szoftverek?",
+    type: "radio",
+    options: ["egy adott folyamaton egyszerre dolgozzunk","egy adott folyamaton külön-külön dolgozzunk","folyamatok összevonására, fájlok le-fel töltésére","egyedileg elkészített fájlok csoportosítására"],
+    answer: [0]
+  },
+  {
+    id: 39,
+    text: "Mi a Snapshot a Git-ben?",
+    type: "radio",
+    options: ["egy adott időpillanatban a könyvtárak, fájlok aktuális állapotát, tartalmát, verzióját jelenti","minden időpillanatban a könyvtárak, fájlok aktuális állapotát, tartalmát, verzióját jelenti","pillanatkép mentése a hálózatra, jpg formátumban","szerkeszthető mentés készítése"],
+    answer: [0]
+  },
+  {
+    id: 40,
+    text: "Mire használhatjuk a GitLab-ot?",
+    type: "radio",
+    options: ["webes felülettel rendelkező, számos szoftvereszközt integráló, projektvezető szolgáltatás","helyi hálózaton futtatható, fájlrendszer menedzser","saját gépen működő git klón","kémia labormunkát segítő program"],
+    answer: [0]
+  },
+  {
+    id: 41,
+    text: "Milyen hálózatot használna 3 otthoni felhasználó összekötésére, ha azok csak fájlokat szeretnének cserélni egymással?",
+    type: "radio",
+    options: ["WAN","MAN","WWAN","VLAN","Peer-to-Peer","Client-Server"],
+    answer: [4]
+  },
+  {
+    id: 42,
+    text: "Mit csinál a kapcsoló, ha olyan keretet kap, amiben a cél MAC-cím nem szerepel a MAC-cím táblájában?",
+    type: "radio",
+    options: ["Kiküldi minden portján kivéve azt, amin bejött","ARP kérést intéz a MAC-cím kiderítésére","Eldobja a keretet","Kiküldi minden portján"],
+    answer: [0]
+  },
+  {
+    id: 43,
+    text: "Milyen hátránya lehet egy vezeték nélküli kapcsolatnak?",
+    type: "radio",
+    options: ["Kevés (1–4) eszközt lehet csatlakoztatni a hálózathoz","Zavarhatja az FM rádióadást","Több eszköz esetén csökken a sávszélesség","A vezeték nélküli átvitel során nagy mértékben romlik a jelszint, ha mobiltelefont használunk a közelben"],
+    answer: [2]
+  },
+  {
+    id: 44,
+    text: "Mi a feladata az ARP protokollnak?",
+    type: "radio",
+    options: ["A célállomás IP-címének lekérdezése","A forrásállomás MAC-címének lekérdezése","A célállomás MAC-címének lekérdezése","A forrásállomás IP-címének lekérdezése"],
+    answer: [2]
+  },
+  {
+    id: 45,
+    text: "Melyik paranccsal lehet git verziókezelőben visszatölteni a változásokat a szerverre, ha klónozással szereztük az adatbázist?",
+    type: "radio",
+    options: ["git push","git init","git commit","git add"],
+    answer: [0]
+  },
+  {
+    id: 46,
+    text: "Melyik nem egy projekt jellemzője?",
+    type: "radio",
+    options: ["konkrét cél","komplex","tervezett","változó","automatikus"],
+    answer: [4]
+  },
+  {
+    id: 47,
+    text: "Egy vezetékdarabot, amelynek az ellenállása 24 ohm, két egyenlő részre vágunk, majd a darabokat a végüknél összeforrasztjuk. Mennyi lesz az így kapott rövidebb és vastagabb vezetéknek az ellenállása?",
+    type: "radio",
+    options: ["6 ohm","12 ohm","18 ohm","24 ohm"],
+    answer: [0]
+  },
+  {
+    id: 48,
+    text: "Döntse el! A többprocesszoros rendszerekben alkalmazott ún. self-scheduling megoldás lényegében azt jelenti, hogy minden processzor a saját munkáját ütemezi a rendszerben.",
+    type: "radio",
+    options: ["Igaz","Hamis"],
+    answer: [0]
+  },
+  {
+    id: 49,
+    text: "Döntse el! Virtualizáció során az összes virtuális gép ugyanazt a közös fizikai memória címtartományt látja.",
+    type: "radio",
+    options: ["Igaz","Hamis"],
+    answer: [1]
+  },
+  {
+    id: 50,
+    text: "Döntse el! Windowsban a szolgáltatások (service) hasonló funkciót látnak el, mint a UNIX-ban a daemonok.",
+    type: "radio",
+    options: ["Igaz","Hamis"],
+    answer: [0]
+  },
+  {
+    id: 51,
+    text: "Melyik állítás igaz?",
+    type: "radio",
+    options: ["Az okostelefonok processzorainak tervezési szempontjai, illetve korlátjai megegyeznek az asztali számítógépekével, laptopokéval","Az okostelefonok processzorainak tervezési szempontjai, illetve korlátjai eltérnek az asztali számítógépektől, laptopoktól"],
+    answer: [1]
+  },
+  {
+    id: 52,
+    text: "Az alábbiak közül melyik rövidítés nem a megjelenítéshez kapcsolódó technológia?",
+    type: "radio",
+    options: ["SCSI","VGA","HDMI","DVI"],
+    answer: [0]
+  },
+  {
+    id: 53,
+    text: "Melyik nem a szoftveres megelőző karbantartási folyamat része?",
+    type: "radio",
+    options: ["Vírusdefiníciós fájlok frissítése","Nem használt programok törlése","Tűzfalprogram beállítása","Merevlemezek hibakeresése és töredezettségmentesítése"],
+    answer: [2]
+  },
+  {
+    id: 54,
+    text: "Egy kisvállalat már rendelkezik egy jól működő Windows szerverrel, de felmerül az igény egy általuk tartott egyszeri konferencia miatt egy új tartalomszolgáltató szerverre. Milyen megoldást javasolna az új szerver megvalósítására?",
+    type: "radio",
+    options: ["A meglévő mellé egy teljesen új szerver megvétele és LINUX alapú operációs rendszer telepítése","A meglévő szerver újratelepítése egy újabb típusú operációs rendszerrel","A meglévő Windows szerveren, egy virtuális számítógépen futtatott szerver is ki tudja szolgálni az igényeket","A leghatékonyabb megoldás egy új szerver megvétele és a régi lecserélése"],
+    answer: [2]
+  },
+  {
+    id: 55,
+    text: "Melyik támadási mód ellen jelent védelmet a portbiztonság bekapcsolása?",
+    type: "radio",
+    options: ["SYN elárasztás","Hamisított MAC-cím elárasztás","Social engineering","Physhing"],
+    answer: [1]
+  },
+  {
+    id: 56,
+    text: "Felhőalapú megoldások közül melyik megoldást használná, ha Önt a cég vezetése megbízza, hogy hozzon létre egy internetről elérhető tárhelyet?",
+    type: "radio",
+    options: ["Szoftverszolgáltatás (SaaS)","Platformszolgáltatás (PaaS)","Infrastruktúra-szolgáltatás (IaaS)","Kiszolgáló nélküli számítástechnika"],
+    answer: [2]
+  },
+  {
+    id: 57,
+    text: "Igaz vagy hamis? Amikor a Microsoft 365-öt használjuk, Software as a Service (SaaS) szolgáltatást veszünk igénybe a felhőből.",
+    type: "radio",
+    options: ["Igaz","Hamis"],
+    answer: [0]
+  },
+  {
+    id: 58,
+    text: "Melyik felhőtípusra igaz, hogy a teljes rendszer (hardver és szoftver) a felhőszolgáltató tulajdona, de interneten keresztül hozzáférhető?",
+    type: "radio",
+    options: ["Hibrid felhő","Magánfelhő","Nyilvános felhő","Mindegyikre igaz"],
+    answer: [2]
+  },
+  {
+    id: 59,
+    text: "Melyik parancs menti el a git verziókezelő adatbázisába a fájlokon végzett módosításokat?",
+    type: "radio",
+    options: ["git push","git init","git commit","git add"],
+    answer: [2]
+  },
+  {
+    id: 60,
+    text: "Igaz-e a következő állítás? A projektek előre definiált ütemezése nem változhat, mert lehetetlenné teszi az időre történő befejezést.",
+    type: "radio",
+    options: ["Igaz","Hamis"],
+    answer: [1]
+  },
+  {
+    id: 61,
+    text: "Egy elektromos eszköz 220 V-os és 22 W teljesítményű. Mennyi lesz az áramfelvétele?",
+    type: "radio",
+    options: ["Az áram 1 mA","Az áram 100 mA","Az áram 10 mA","Az áram 100 μA","Az áram 10 A"],
+    answer: [1]
+  },
+  {
+    id: 62,
+    text: "Melyik állítás igaz a létező operációs rendszer lecserélésekor?",
+    type: "radio",
+    options: ["A felhasználó szabadon választhat, hogy frissítést vagy migrációt alkalmaz","Minden olyan esetben a migrációt kell alkalmazni, amikor a helyben frissítés nem lehetséges"],
+    answer: [1]
+  },
+  {
+    id: 63,
+    text: "Mely port vagy csatlakozó nem alkalmas videojel átvitelére az alább felsoroltak közül?",
+    type: "radio",
+    options: ["DVI","RCA","BNC","HDMI","ps/2"],
+    answer: [4]
+  },
+  {
+    id: 64,
+    text: "Melyik nem egy számítógép megelőző karbantartásának előnye?",
+    type: "radio",
+    options: ["Olcsóbb lesz a jövőbeli fejlesztés költsége","Meghosszabbítja az összetevők élettartamát","Növeli az eszközök stabilitását","Csökkenti a meghibásodások számát","Növeli az adatok védelmét"],
+    answer: [0]
+  },
+  {
+    id: 65,
+    text: "Egy webes ügyfél weblapra irányuló kérésére választ kap a webkiszolgálótól. Az ügyfél szempontjából mi a helyes sorrendje a protokollverem feldolgozására vonatkozóan, a webkiszolgáló válaszának dekódolására?",
+    type: "radio",
+    options: ["HTTP, TCP, IP, Ethernet","Ethernet, TCP, IP, HTTP","Ethernet, IP, TCP, HTTP","HTTP, Ethernet, IP, TCP"],
+    answer: [2]
+  },
+  {
+    id: 66,
+    text: "Mit jelent a hypervisor fogalma?",
+    type: "radio",
+    options: ["Webszerverek központi felügyeletét ellátó személy","Virtualizációnál használt szoftver, ami a VM-eket kezeli","A rendszergazda másik elnevezése","Egy 3D nyomtatókban használt alkatrész"],
+    answer: [1]
+  },
+  {
+    id: 67,
+    text: "Igaz vagy hamis? A privát felhőt lehet saját vagy bérelt erőforrásokon is építeni. Üzemeltetésről a privát felhő tulajdonosának kell gondoskodnia.",
+    type: "radio",
+    options: ["Igaz","Hamis"],
+    answer: [0]
+  }
+];
+
+const KEYS = ['A','B','C','D','E','F'];
+let answered = 0, correct = 0, incorrect = 0;
+const userAnswers = {};
+const container = document.getElementById('quiz-container');
+
+function buildQuiz() {
+  container.innerHTML = '';
+  answered = 0; correct = 0; incorrect = 0;
+  updateFloat();
+  updateProgress();
+
+  questions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'q-' + qi;
+
+    const num = document.createElement('div');
+    num.className = 'q-number';
+    num.textContent = 'KÉRDÉS ' + q.id + ' / ' + questions.length;
+    card.appendChild(num);
+
+    const txt = document.createElement('div');
+    txt.className = 'q-text';
+    txt.textContent = q.text;
+    card.appendChild(txt);
+
+    const opts = document.createElement('div');
+    opts.className = 'options';
+    opts.id = 'opts-' + qi;
+
+    q.options.forEach((opt, oi) => {
+      const lbl = document.createElement('label');
+      lbl.className = 'option-label';
+      lbl.id = 'opt-' + qi + '-' + oi;
+
+      const inp = document.createElement('input');
+      inp.type = q.type;
+      inp.name = 'q' + qi;
+      inp.value = oi;
+
+      const key = document.createElement('span');
+      key.className = 'option-key';
+      key.textContent = KEYS[oi];
+
+      const otxt = document.createElement('span');
+      otxt.className = 'option-text';
+      otxt.textContent = opt;
+
+      lbl.appendChild(inp);
+      lbl.appendChild(key);
+      lbl.appendChild(otxt);
+      opts.appendChild(lbl);
+    });
+    card.appendChild(opts);
+
+    const btn = document.createElement('button');
+    btn.className = 'check-btn';
+    btn.textContent = 'Ellenőrzés';
+    btn.id = 'btn-' + qi;
+    btn.onclick = () => checkAnswer(qi);
+    card.appendChild(btn);
+
+    const badge = document.createElement('div');
+    badge.className = 'result-badge';
+    badge.id = 'badge-' + qi;
+    card.appendChild(badge);
+
+    container.appendChild(card);
+  });
+
+  // Summary
+  const sum = document.createElement('div');
+  sum.id = 'summary';
+  sum.innerHTML = `
+    <h2>📊 Eredmény</h2>
+    <div class="score-ring-wrap">
+      <div class="score-ring">
+        <svg viewBox="0 0 150 150">
+          <circle class="score-ring-bg" cx="75" cy="75" r="60"/>
+          <circle class="score-ring-fill" id="ring-fill" cx="75" cy="75" r="60"
+            stroke-dasharray="376.99" stroke-dashoffset="376.99"/>
+        </svg>
+        <div class="score-ring-label">
+          <div class="score-ring-pct" id="ring-pct">0%</div>
+          <div class="score-ring-sub">EREDMÉNY</div>
+        </div>
+      </div>
+    </div>
+    <div id="grade-badge-wrap"></div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val green" id="sum-ok">0</div><div class="stat-lbl">Helyes</div></div>
+      <div class="stat-box"><div class="stat-val red" id="sum-err">0</div><div class="stat-lbl">Helytelen</div></div>
+      <div class="stat-box"><div class="stat-val blue" id="sum-total">67</div><div class="stat-lbl">Összes</div></div>
+    </div>
+    <button class="restart-btn" onclick="restartQuiz()">🔄 Újrakezdés</button>
+  `;
+  container.appendChild(sum);
+}
+
+function checkAnswer(qi) {
+  const q = questions[qi];
+  const optsEl = document.getElementById('opts-' + qi);
+  const btn = document.getElementById('btn-' + qi);
+  const badge = document.getElementById('badge-' + qi);
+  const card = document.getElementById('q-' + qi);
+
+  const selected = [];
+  optsEl.querySelectorAll('input:checked').forEach(inp => selected.push(parseInt(inp.value)));
+
+  if (selected.length === 0) return;
+
+  // disable all
+  optsEl.querySelectorAll('input').forEach(inp => inp.disabled = true);
+  optsEl.querySelectorAll('.option-label').forEach(lbl => lbl.classList.add('disabled'));
+  btn.disabled = true;
+
+  // Color the options
+  q.options.forEach((_, oi) => {
+    const lbl = document.getElementById('opt-' + qi + '-' + oi);
+    const isCorrect = q.answer.includes(oi);
+    const isSelected = selected.includes(oi);
+    if (isCorrect) lbl.classList.add('opt-correct');
+    else if (isSelected && !isCorrect) lbl.classList.add('opt-wrong-selected');
+  });
+
+  // Check if answer is right
+  const isRight = q.answer.every(a => selected.includes(a)) && selected.every(s => q.answer.includes(s));
+
+  badge.classList.add('show');
+  if (isRight) {
+    badge.className = 'result-badge show badge-correct';
+    badge.innerHTML = '<span class="icon">✅</span> Helyes válasz!';
+    card.classList.add('answered','correct');
+    correct++;
+  } else {
+    badge.className = 'result-badge show badge-incorrect';
+    const correctLabels = q.answer.map(a => KEYS[a]).join(', ');
+    badge.innerHTML = `<span class="icon">❌</span> Helytelen. Helyes válasz: <strong>${correctLabels}</strong>`;
+    card.classList.add('answered','incorrect');
+    incorrect++;
+  }
+
+  answered++;
+  updateFloat();
+  updateProgress();
+
+  if (answered === questions.length) showSummary();
+}
+
+function updateProgress() {
+  const pct = Math.round(answered / questions.length * 100);
+  document.getElementById('progress-bar-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = answered + ' / ' + questions.length + ' megválaszolva';
+}
+
+function updateFloat() {
+  document.getElementById('fs-ok-n').textContent = correct;
+  document.getElementById('fs-err-n').textContent = incorrect;
+}
+
+function showSummary() {
+  const sum = document.getElementById('summary');
+  sum.classList.add('show');
+  sum.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const pct = Math.round(correct / questions.length * 100);
+  document.getElementById('sum-ok').textContent = correct;
+  document.getElementById('sum-err').textContent = incorrect;
+  document.getElementById('ring-pct').textContent = pct + '%';
+
+  // Ring color and animation
+  const fill = document.getElementById('ring-fill');
+  const circumference = 376.99;
+  const offset = circumference - (pct / 100) * circumference;
+  let color = '#ff4b4b';
+  if (pct >= 80) color = '#00e676';
+  else if (pct >= 60) color = '#00d4ff';
+  else if (pct >= 40) color = '#ffd740';
+  fill.style.stroke = color;
+  setTimeout(() => { fill.style.strokeDashoffset = offset; }, 100);
+
+  // Grade
+  let grade, gradeClass, emoji;
+  if (pct >= 90)      { grade = 'Kiváló (5)';  gradeClass = 'grade-a'; emoji = '🏆'; }
+  else if (pct >= 75) { grade = 'Jó (4)';       gradeClass = 'grade-b'; emoji = '⭐'; }
+  else if (pct >= 60) { grade = 'Közepes (3)';  gradeClass = 'grade-c'; emoji = '👍'; }
+  else if (pct >= 40) { grade = 'Elégséges (2)';gradeClass = 'grade-d'; emoji = '📚'; }
+  else                { grade = 'Elégtelen (1)';gradeClass = 'grade-d'; emoji = '❗'; }
+
+  document.getElementById('grade-badge-wrap').innerHTML =
+    `<div class="grade-badge ${gradeClass}">${emoji} ${grade}</div>`;
+}
+
+function restartQuiz() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(buildQuiz, 300);
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
